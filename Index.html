@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPS Sales</title>
+  <link rel="icon" type="image/png" href="cropped-Logo-Full-White-319x63.png">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f7f9fc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    h1 {
+      text-align: center;
+      color: #007bff;
+      font-size: 26px;
+      margin-bottom: 30px;
+      font-weight: bold;
+      max-width: 800px;
+    }
+    .content {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 30px;
+      width: 100%;
+      max-width: 1000px;
+      background-color: white;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    .image-section { flex: 1; display: flex; align-items: center; justify-content: center; background-color: #fff; }
+    .image-section img { width: 100%; height: 100%; object-fit: cover; }
+    .form-section { flex: 1; padding: 40px; display: flex; flex-direction: column; justify-content: center; }
+    label { font-weight: bold; display: block; margin-top: 15px; color: #333; }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    .checkbox-container {
+      display: flex;
+      align-items: flex-start;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #555;
+    }
+    .checkbox-container input {
+      width: auto;
+      margin-right: 10px;
+      transform: scale(1.2);
+      cursor: pointer;
+    }
+    button {
+      width: 100%;
+      margin-top: 25px;
+      background-color: #ff4da6;
+      color: white;
+      padding: 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 17px;
+      font-weight: bold;
+      transition: background-color 0.3s;
+    }
+    button:hover { background-color: #ff1a8c; }
+    @media (max-width: 900px) {
+      .content { flex-direction: column; width: 100%; max-width: 600px; }
+      .image-section img { width: 100%; height: 250px; object-fit: cover; }
+      .form-section { padding: 25px; }
+      h1 { font-size: 22px; margin-bottom: 20px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Join Our Sales Agent Team! Earn R150 Per Sale — No Limits, No Experience Needed.</h1>
+
+    <div class="content">
+      <div class="image-section">
+        <img src="web.png" alt="Internet Fibre Promotion">
+      </div>
+
+      <div class="form-section">
+        <form id="agentForm">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="Name" required>
+
+          <label for="surname">Surname</label>
+          <input type="text" id="surname" name="Surname" required>
+
+          <label for="email">Email</label>
+          <input type="email" id="email" name="Email" required>
+
+          <label for="phone">Phone Number</label>
+          <input type="text" id="phone" name="Phone" required>
+
+          <label for="address">Address</label>
+          <textarea id="address" name="Address" rows="3" required></textarea>
+
+          <div class="checkbox-container">
+            <input type="checkbox" id="consent" name="Consent" required>
+            <label for="consent">I agree to share my information with Makhoba Professional Services, a VUMA official partner.</label>
+          </div>
+
+          <button type="submit">Submit Application</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("agentForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const data = {
+        Name: document.getElementById("name").value,
+        Surname: document.getElementById("surname").value,
+        Email: document.getElementById("email").value,
+        Phone: document.getElementById("phone").value,
+        Address: document.getElementById("address").value,
+        Consent: document.getElementById("consent").checked
+      };
+
+      try {
+        const response = await fetch("https://script.google.com/macros/s/AKfycbxLDKjKU--b0IKn-0mHUSDmAzujoDrmRd1M7tAbcheUxXDVBaTwjjb-gDZ2HfsyhSqM/exec", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (result.status === "success") {
+          const referenceNumber = result.reference;
+
+          alert(`✅ Application submitted successfully!\n\nYour Reference Number: ${referenceNumber}\n\nYou’ll be contacted soon.`);
+
+          const message = encodeURIComponent(
+            `Hi ${data.Name}! 👋\n\nWelcome to the Makhoba Professional Services Agent Program!\n\nYour reference number is *${referenceNumber}*.\n\nYou’ll earn *R150 per sale* — no limits!\n\nPlease join our WhatsApp group here to get started:\n👉 https://chat.whatsapp.com/YOUR_GROUP_LINK`
+          );
+
+          window.open(`https://wa.me/${data.Phone.replace(/\D/g,'')}?text=${message}`, "_blank");
+          document.getElementById("agentForm").reset();
+        } else {
+          alert("⚠️ Error: " + result.message);
+        }
+      } catch (error) {
+        console.error("Submission Error:", error);
+        alert("⚠️ An error occurred while submitting your application. Please try again.");
+      }
+    });
+  </script>
+</body>
+</html>
